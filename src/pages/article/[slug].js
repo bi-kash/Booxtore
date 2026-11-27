@@ -16,11 +16,12 @@ import Meta from "@/components/meta"
 const Comment = dynamic(() => import("@/components/comment"))
 
 // Library Components
-import { Avatar, Button, Flex, Icon, Stack, Text } from "@chakra-ui/react"
+import { Avatar, Flex, Icon, Stack, Text } from "@chakra-ui/react"
 import { FiUser } from "react-icons/fi"
 
 // Libs
 import ArticleMeta from "@/components/meta/ArticleMeta"
+import BookPurchaseLinks from "@/components/store/BookPurchaseLinks"
 import config from "@/contents/site-settings.json"
 import { fetchArticle, fetchArticleSlugs } from "@/libs/api"
 import { buildBookshopUrl } from "@/libs/bookshop"
@@ -249,33 +250,17 @@ export default function Article({ article }) {
             </Stack>
             <ArticleCoverImage featuredImage={image_url} alt={title} />
             {bookshopUrl && (
-              <Flex justify="center" mt={6} direction="column" align="center">
-                <Button
-                  as="a"
-                  href={bookshopUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="primary"
-                  size="lg"
-                  minW="260px"
-                >
-                  Buy & Support Local Bookstores
-                </Button>
-                <Text
-                  mt={2}
-                  fontSize="sm"
-                  color="brand.gray"
-                  textAlign="center"
-                  maxW="460px"
-                >
-                  Prices can sometimes be lower on bigger marketplaces, but this
-                  link helps independent bookstores and local reading
-                  communities.
-                </Text>
+              <Flex justify="center" mt={6}>
+                <BookPurchaseLinks isbn={extractIsbn(keywords)} />
               </Flex>
             )}
           </header>
           <ArticleBody body={content} />
+          {bookshopUrl && (
+            <Flex justify="center" mt={8} mb={4}>
+              <BookPurchaseLinks isbn={extractIsbn(keywords)} />
+            </Flex>
+          )}
           <ArticleShare url={fullUrl} />
           <div ref={ref}>
             {inView && (

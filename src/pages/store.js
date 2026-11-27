@@ -13,7 +13,9 @@ import {
 import Link from "next/link"
 import Layout from "@/components/layout"
 import Meta from "@/components/meta"
+import BookPurchaseLinks from "@/components/store/BookPurchaseLinks"
 import { buildBookshopUrl } from "@/libs/bookshop"
+import { getCountryCodeFromHeaders } from "@/libs/market"
 import {
   fetchGoogleBooks,
   GOOGLE_BOOKS_GENRES,
@@ -112,7 +114,7 @@ function compactDescription(text, maxLength = 180) {
   return `${text.slice(0, maxLength).trim()}...`
 }
 
-function BookCard({ book }) {
+function BookCard({ book, countryCode }) {
   return (
     <Flex
       direction="column"
@@ -176,7 +178,9 @@ function BookCard({ book }) {
           {book.averageRating && (
             <Text fontSize="sm" color="brand.gray">
               Rating: {book.averageRating}/5
-              {book.ratingsCount ? ` (${book.ratingsCount.toLocaleString()})` : ""}
+              {book.ratingsCount
+                ? ` (${book.ratingsCount.toLocaleString()})`
+                : ""}
             </Text>
           )}
 
@@ -188,16 +192,10 @@ function BookCard({ book }) {
         </VStack>
 
         <Stack spacing={2} mt="auto" pt={1}>
-          <Button
-            as="a"
-            href={book.bookshopUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="primary"
-            size="md"
-          >
-            Buy & Support Local Bookstores
-          </Button>
+          <BookPurchaseLinks
+            isbn={book.isbn}
+            initialCountryCode={countryCode}
+          />
 
           {book.infoLink && (
             <Button
@@ -217,18 +215,24 @@ function BookCard({ book }) {
   )
 }
 
-function BookSection({ title, books }) {
+function BookSection({ title, books, countryCode }) {
   if (!books?.length) return null
 
   return (
     <Box as="section" w="100%" maxW="1200px" mx="auto" px={{ base: 4, md: 8 }}>
-      <Heading as="h2" size="2xl" mb={6} color="brand.ink" letterSpacing="0.02em">
+      <Heading
+        as="h2"
+        size="2xl"
+        mb={6}
+        color="brand.ink"
+        letterSpacing="0.02em"
+      >
         {title}
       </Heading>
 
       <SimpleGrid columns={{ base: 1, md: 2, xl: 3 }} spacing={6}>
         {books.map(book => (
-          <BookCard key={book.id} book={book} />
+          <BookCard key={book.id} book={book} countryCode={countryCode} />
         ))}
       </SimpleGrid>
     </Box>
@@ -246,6 +250,7 @@ export default function StorePage({
   isFallback,
   canonicalUrl,
   showFeaturedSections,
+  countryCode,
 }) {
   const activeGenreLabel =
     genres.find(genre => genre.key === activeGenre)?.label || "All Genres"
@@ -300,7 +305,11 @@ export default function StorePage({
                 : "Latest and popular books, organized like a real store."}
             </Heading>
 
-            <Text fontSize={{ base: "md", md: "lg" }} color="brand.gray" maxW="3xl">
+            <Text
+              fontSize={{ base: "md", md: "lg" }}
+              color="brand.gray"
+              maxW="3xl"
+            >
               {isGenreStorePage
                 ? `You're in the dedicated ${activeGenreLabel.toLowerCase()} page. Browse this category and sort by relevance, newest, ratings, or title.`
                 : "Browse by genre routes like /store/fiction, and sort catalog sections by relevance, newest, rating, rating count, or title."}
@@ -330,7 +339,9 @@ export default function StorePage({
               {genres.map(genre => {
                 const isActive = genre.key === activeGenre
                 const basePath = getStoreGenrePath(genre.key)
-                const href = activeSort ? `${basePath}?sort=${activeSort}` : basePath
+                const href = activeSort
+                  ? `${basePath}?sort=${activeSort}`
+                  : basePath
 
                 return (
                   <Button
@@ -395,8 +406,16 @@ export default function StorePage({
         <VStack spacing={12} align="stretch">
           {showFeaturedSections && (
             <>
-              <BookSection title="Latest Releases" books={featuredNewest} />
-              <BookSection title="Most Popular Picks" books={featuredPopular} />
+              <BookSection
+                title="Latest Releases"
+                books={featuredNewest}
+                countryCode={countryCode}
+              />
+              <BookSection
+                title="Most Popular Picks"
+                books={featuredPopular}
+                countryCode={countryCode}
+              />
             </>
           )}
           <BookSection
@@ -406,6 +425,7 @@ export default function StorePage({
                 : `Genre Spotlight: ${activeGenreLabel}`
             }
             books={genreBooks}
+            countryCode={countryCode}
           />
         </VStack>
       </Box>
@@ -417,6 +437,7 @@ export async function buildStoreProps({
   genre = "all",
   sort = DEFAULT_SORT,
   showFeaturedSections = true,
+  countryCode = "",
 }) {
   const activeGenre = resolveGenre(genre).key
   const activeSort = resolveSort(sort)
@@ -460,7 +481,8 @@ export async function buildStoreProps({
       showFeaturedSections && latestBooks.length > 0 ? latestBooks : fallback
     const featuredPopular =
       showFeaturedSections && popularBooks.length > 0 ? popularBooks : fallback
-    const genreBooks = selectedGenreBooks.length > 0 ? selectedGenreBooks : fallback
+    const genreBooks =
+      selectedGenreBooks.length > 0 ? selectedGenreBooks : fallback
 
     return {
       featuredNewest,
@@ -472,6 +494,7 @@ export async function buildStoreProps({
       sortOptions: GOOGLE_BOOKS_SORT_OPTIONS,
       canonicalUrl: getStoreGenrePath(activeGenre),
       showFeaturedSections,
+      countryCode,
       isFallback: showFeaturedSections
         ? latestBooks.length === 0 &&
           popularBooks.length === 0 &&
@@ -493,16 +516,18 @@ export async function buildStoreProps({
       sortOptions: GOOGLE_BOOKS_SORT_OPTIONS,
       canonicalUrl: getStoreGenrePath(activeGenre),
       showFeaturedSections,
+      countryCode,
       isFallback: true,
     }
   }
 }
 
-export async function getServerSideProps({ query }) {
+export async function getServerSideProps({ query, req }) {
   const props = await buildStoreProps({
     genre: "all",
     sort: query.sort,
     showFeaturedSections: true,
+    countryCode: getCountryCodeFromHeaders(req.headers),
   })
 
   return {

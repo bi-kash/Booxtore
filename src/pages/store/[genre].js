@@ -1,9 +1,10 @@
 import StorePage, { buildStoreProps, getStoreGenrePath } from "../store"
 import { resolveGenre } from "@/libs/googleBooks"
+import { getCountryCodeFromHeaders } from "@/libs/market"
 
 export default StorePage
 
-export async function getServerSideProps({ params, query }) {
+export async function getServerSideProps({ params, query, req }) {
   const inputGenre = params?.genre || "all"
   const resolvedGenre = resolveGenre(inputGenre)
 
@@ -20,6 +21,7 @@ export async function getServerSideProps({ params, query }) {
     genre: resolvedGenre.key,
     sort: query.sort,
     showFeaturedSections: false,
+    countryCode: getCountryCodeFromHeaders(req.headers),
   })
 
   return {
