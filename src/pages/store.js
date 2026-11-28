@@ -193,6 +193,7 @@ function BookCard({ book, countryCode }) {
 
         <Stack spacing={2} mt="auto" pt={1}>
           <BookPurchaseLinks
+            asin={book.asin}
             isbn={book.isbn}
             initialCountryCode={countryCode}
           />

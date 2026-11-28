@@ -56,7 +56,12 @@ function extractIsbnFromIdentifiers(identifiers = []) {
 
 function normalizeBook(item) {
   const info = item?.volumeInfo || {}
-  const isbn = extractIsbnFromIdentifiers(info.industryIdentifiers)
+  const identifiers = info.industryIdentifiers || []
+  const isbn = extractIsbnFromIdentifiers(identifiers)
+  const asin =
+    identifiers.find(identifier =>
+      ["ASIN", "ASIN_10"].includes(identifier?.type)
+    )?.identifier || null
   const listPrice = item?.saleInfo?.listPrice
 
   return {
@@ -76,6 +81,7 @@ function normalizeBook(item) {
       "/images/mood/v5/bohemian-reading.webp",
     infoLink: info.infoLink || "",
     previewLink: info.previewLink || "",
+    asin,
     isbn,
     bookshopUrl: buildBookshopUrl(isbn),
     listPrice:

@@ -42,23 +42,27 @@ export function isbn13ToIsbn10(isbn) {
   return `${body}${checkDigit}`
 }
 
-export function buildAmazonUrl(isbn) {
-  const normalized = String(isbn || "")
-    .replace(/[^0-9Xx]/g, "")
+export function normalizeAsin(value) {
+  const normalized = String(value || "")
+    .replace(/[^A-Z0-9]/gi, "")
     .toUpperCase()
+
+  return /^[A-Z0-9]{10}$/.test(normalized) ? normalized : null
+}
+
+export function buildAmazonUrl(asinOrIsbn, fallbackIsbn) {
   const associateId =
     process.env.NEXT_PUBLIC_AMAZON_ASSOCIATE_ID ||
     process.env.AMAZON_ASSOCIATE_ID ||
     ""
-  const isbn10 = isbn13ToIsbn10(normalized)
+  const normalizedAsin = normalizeAsin(asinOrIsbn)
+  const fallback = fallbackIsbn || asinOrIsbn
+  const isbn10 = normalizedAsin ? null : isbn13ToIsbn10(fallback)
+  const identifier = normalizedAsin || isbn10
 
-  if (!isbn10 && normalized.length !== 13) return null
+  if (!identifier) return null
 
-  const url = isbn10
-    ? new URL(`https://www.amazon.com/dp/${isbn10}`)
-    : new URL("https://www.amazon.com/s")
-
-  if (!isbn10) url.searchParams.set("k", normalized)
+  const url = new URL(`https://www.amazon.com/dp/${identifier}`)
   if (associateId) url.searchParams.set("tag", associateId)
 
   return url.toString()

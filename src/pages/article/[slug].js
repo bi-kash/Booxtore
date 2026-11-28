@@ -24,7 +24,6 @@ import ArticleMeta from "@/components/meta/ArticleMeta"
 import BookPurchaseLinks from "@/components/store/BookPurchaseLinks"
 import config from "@/contents/site-settings.json"
 import { fetchArticle, fetchArticleSlugs } from "@/libs/api"
-import { buildBookshopUrl } from "@/libs/bookshop"
 import markdownToHtml from "@/libs/markdownToHTML"
 import { formatDate } from "@/libs/date"
 import { ARTICLE_ID_ROUTE } from "src/constanst/routes"
@@ -82,9 +81,44 @@ function extractIsbn(value) {
   return null
 }
 
-function getBookshopUrl(keywords) {
-  const isbn = extractIsbn(keywords)
-  return buildBookshopUrl(isbn)
+function extractAsin(value) {
+  if (!value) return null
+
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const asin = extractAsin(item)
+      if (asin) return asin
+    }
+    return null
+  }
+
+  if (typeof value === "object") {
+    const prioritizedKeys = ["asin", "asin_number"]
+
+    for (const key of prioritizedKeys) {
+      if (value[key]) {
+        const asin = extractAsin(value[key])
+        if (asin) return asin
+      }
+    }
+
+    for (const nestedValue of Object.values(value)) {
+      const asin = extractAsin(nestedValue)
+      if (asin) return asin
+    }
+
+    return null
+  }
+
+  const rawValue = String(value).trim()
+  const asinLabelMatch = rawValue.match(
+    /asin(?:[_\s-]?number)?\s*[:=]?\s*([A-Z0-9]{10})/i
+  )
+
+  if (asinLabelMatch) return asinLabelMatch[1].toUpperCase()
+
+  const normalized = rawValue.replace(/[^A-Z0-9]/gi, "").toUpperCase()
+  return /^[A-Z0-9]{10}$/.test(normalized) ? normalized : null
 }
 
 export default function Article({ article }) {
@@ -185,7 +219,8 @@ export default function Article({ article }) {
   const fullUrl = `${config.base_url}${ARTICLE_ID_ROUTE(slug)}`
   const readTime = content && readingTime(content)
   const datePublised = new Date(date)
-  const bookshopUrl = getBookshopUrl(keywords)
+  const isbn = extractIsbn(keywords)
+  const asin = extractAsin(keywords)
   const authorsMeta = authors.reduce((all, author, index) => {
     let sep = index < authors.length - 1
     return all + author.name + (sep ? ", " : "")
@@ -249,16 +284,16 @@ export default function Article({ article }) {
               </Text>
             </Stack>
             <ArticleCoverImage featuredImage={image_url} alt={title} />
-            {bookshopUrl && (
+            {(asin || isbn) && (
               <Flex justify="center" mt={6}>
-                <BookPurchaseLinks isbn={extractIsbn(keywords)} />
+                <BookPurchaseLinks asin={asin} isbn={isbn} />
               </Flex>
             )}
           </header>
           <ArticleBody body={content} />
-          {bookshopUrl && (
+          {(asin || isbn) && (
             <Flex justify="center" mt={8} mb={4}>
-              <BookPurchaseLinks isbn={extractIsbn(keywords)} />
+              <BookPurchaseLinks asin={asin} isbn={isbn} />
             </Flex>
           )}
           <ArticleShare url={fullUrl} />

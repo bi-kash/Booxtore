@@ -53,9 +53,9 @@ function cacheCountry(countryCode) {
   }
 }
 
-export default function BookPurchaseLinks({ isbn, initialCountryCode }) {
+export default function BookPurchaseLinks({ asin, isbn, initialCountryCode }) {
   const [countryCode, setCountryCode] = useState(initialCountryCode || "")
-  const amazonUrl = buildAmazonUrl(isbn)
+  const amazonUrl = buildAmazonUrl(asin, isbn)
   const bookshopUrl = buildBookshopUrl(isbn)
 
   useEffect(() => {
