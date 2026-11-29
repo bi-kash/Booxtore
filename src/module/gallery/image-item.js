@@ -63,6 +63,7 @@ export default function ImageItem({ image, setSelected, onOpen }) {
                     src={image?.link}
                     alt={image?.photographer?.name || ""}
                     fill
+                    sizes="(max-width: 768px) 50vw, 33vw"
                     style={{ objectFit: "cover" }}
                     quality={50}
                   />

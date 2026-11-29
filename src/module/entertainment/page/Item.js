@@ -11,6 +11,7 @@ import {
 import { FiPlay } from "react-icons/fi"
 import { useRouter } from "next/router"
 import { formatDate } from "@/libs/date"
+import { createRedirectPath } from "@/libs/redirect"
 
 const Item = ({ podcast, stackWidth }) => {
   const buttonSize = useBreakpointValue({ base: "md", lg: "md" })
@@ -49,7 +50,7 @@ const Item = ({ podcast, stackWidth }) => {
             borderRadius={0}
             variant="outline"
             leftIcon={<Icon boxSize="0.8em" as={FiPlay} />}
-            onClick={() => router.push(`/redirect?url=${podcast.link}`)}
+            onClick={() => router.push(createRedirectPath(podcast.link))}
           >
             {podcast.duration} minutes
           </Button>

@@ -19,6 +19,7 @@ export default function HeroImage({ url, alt }) {
         src={url}
         alt={alt}
         fill
+        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 30vw, 35vw"
         style={{ objectFit: "contain", objectPosition: "center" }}
         quality={70}
       />

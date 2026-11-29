@@ -13,6 +13,7 @@ import {
 
 import PodcastButton from "../shared/podcast-link"
 import { SiSpotify } from "react-icons/si"
+import { createRedirectPath } from "@/libs/redirect"
 
 export default function Mood({ width, titleSize }) {
   const images = [
@@ -57,6 +58,7 @@ export default function Mood({ width, titleSize }) {
               key={id}
               alt="Mood vol 5"
               fill
+              sizes="80px"
               style={{ objectFit: "contain", objectPosition: "center" }}
             />
           </AspectRatio>
@@ -70,7 +72,9 @@ export default function Mood({ width, titleSize }) {
         >
           <VStack>
             <Link
-              href="/redirect?url=https://open.spotify.com/playlist/2K19a0sPgjI1rG097PsOaP"
+              href={createRedirectPath(
+                "https://open.spotify.com/playlist/2K19a0sPgjI1rG097PsOaP"
+              )}
               referrerPolicy="no-referrer"
             >
               Listen on Spotify

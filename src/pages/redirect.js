@@ -1,41 +1,33 @@
-import { useState, useEffect } from "react"
-import { useRouter } from "next/router"
 import Head from "next/head"
-import isUrl from "src/libs/isUrl"
-import NotFound from "./404"
-import redirect from "nextjs-redirect"
+import { useEffect } from "react"
 
-export default function Redirect() {
-  const [isRedirecting, setIsRedirecting] = useState(false)
-  const [isValidUrl, setIsValidUrl] = useState(null)
-  const router = useRouter()
+import { normalizeRedirectTarget } from "@/libs/redirect"
 
+export default function Redirect({ target }) {
   useEffect(() => {
-    if (router.query.url) {
-      const isValid = isUrl(router.query.url)
-      setIsRedirecting(isValid)
-      if (!isValid) {
-        setIsValidUrl(false)
-      }
-    }
-  }, [router.query])
-
-  if (!isRedirecting && isValidUrl === false) {
-    return <NotFound />
-  }
-
-  if (!isRedirecting) {
-    return "redirecting..."
-  }
-
-  const Redirect = redirect(router.query.url)
+    window.location.assign(target)
+  }, [target])
 
   return (
-    <Redirect>
+    <>
       <Head>
-        <meta name="robots" content="noindex" />
+        <title>Continue to destination | Booxtore</title>
+        <meta name="robots" content="noindex,follow" />
       </Head>
-      <main>Redirecting...</main>
-    </Redirect>
+      <main>
+        <h1>Continue to destination</h1>
+        <p>
+          If you are not redirected,{" "}
+          <a href={target}>continue to the destination</a>.
+        </p>
+      </main>
+    </>
   )
+}
+
+export async function getServerSideProps({ query }) {
+  const target = normalizeRedirectTarget(query.url)
+  if (!target) return { notFound: true }
+
+  return { props: { target } }
 }

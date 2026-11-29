@@ -24,8 +24,9 @@ const nextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     formats: ["image/webp"],
+    qualities: [30, 50, 60, 70, 75],
     // Set to 1 year (31,536,000 seconds) to save your quota
-    minimumCacheTTL: 31536000, 
+    minimumCacheTTL: 31536000,
     dangerouslyAllowSVG: true,
     // Changed to "inline" so images open in the browser instead of downloading
     contentDispositionType: "inline",

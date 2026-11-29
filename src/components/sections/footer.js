@@ -26,11 +26,12 @@ import { FiLink } from "react-icons/fi"
 import { AiFillCheckCircle } from "react-icons/ai"
 import { MdCopyright, MdSubject } from "react-icons/md"
 
-import { footerLinks, CATEGORY_ID_ROUTE } from "src/constanst/routes"
+import { CATEGORY_ID_ROUTE } from "src/constanst/routes"
 import Logo from "./Logo"
 import CustomToast from "../toast"
 import config from "@/contents/site-settings.json"
 import { useGlobalContext } from "src/context"
+import { getConfiguredSocialLinks } from "@/libs/socialLinks"
 
 function FooterLink({ children, path }) {
   return (
@@ -159,7 +160,6 @@ function FooterForm({
 }
 
 export default function Footer() {
-  let footerRoutes = footerLinks.filter(r => r.path !== "/")
   const { categories } = useGlobalContext()
   const { data: session } = useSession()
   const [form, setForm] = useState({
@@ -185,6 +185,7 @@ export default function Footer() {
   // Ensure deterministic categories for SSR hydration: use predefined categories
   // when global context has no categories yet (initial server/client render).
   const tagline = config.tagline || ""
+  const socialLinks = getConfiguredSocialLinks(config)
   const displayCategories =
     categories && categories.length > 0
       ? categories
@@ -339,36 +340,27 @@ export default function Footer() {
               {siteName} {new Date().getFullYear()}. All rights reserved.
             </Text>
           </HStack>
-          <HStack color="gray.600" spacing={{ base: 2, md: 3 }} fontSize="sm">
-            <ChakraLink
-              href={`/redirect?url=https://www.instagram.com/${config.instagram_account}`}
-              aria-label={`${siteName} Instagram`}
-              isExternal
-              rel="noopener"
-              cursor="pointer"
-              fontWeight="500"
-              _hover={{
-                textDecoration: "underline",
-                color: "brand.primary",
-              }}
-            >
-              Instagram
-            </ChakraLink>
-            <Text color="gray.300">•</Text>
-            <ChakraLink
-              href={`/redirect?url=https://www.facebook.com/${config.facebook_account}`}
-              aria-label={`${siteName} Facebook`}
-              cursor="pointer"
-              fontWeight="500"
-              rel="noopener"
-              _hover={{
-                textDecoration: "underline",
-                color: "brand.primary",
-              }}
-            >
-              Facebook
-            </ChakraLink>
-          </HStack>
+          {socialLinks.length > 0 && (
+            <HStack color="gray.600" spacing={{ base: 2, md: 3 }} fontSize="sm">
+              {socialLinks.map((socialLink, index) => (
+                <React.Fragment key={socialLink.name}>
+                  {index > 0 && <Text color="gray.300">•</Text>}
+                  <ChakraLink
+                    href={socialLink.redirectHref}
+                    aria-label={`${siteName} ${socialLink.name}`}
+                    cursor="pointer"
+                    fontWeight="500"
+                    _hover={{
+                      textDecoration: "underline",
+                      color: "brand.primary",
+                    }}
+                  >
+                    {socialLink.name}
+                  </ChakraLink>
+                </React.Fragment>
+              ))}
+            </HStack>
+          )}
         </VStack>
 
         <Stack
@@ -393,8 +385,9 @@ export default function Footer() {
           <VStack align={{ base: "flex-start" }} spacing={4}>
             <FooterTitle>COMPANY</FooterTitle>
             <FooterLink path="/about-us">About Us</FooterLink>
-            <FooterLink path="/store">Book Store</FooterLink>
+            <FooterLink path="/article">All Articles</FooterLink>
             <FooterLink path="/authors">Our Authors</FooterLink>
+            <FooterLink path="/meet-the-team">Meet the Team</FooterLink>
             <FooterLink path="/privacy-policy">Privacy Policy</FooterLink>
             <FooterLink path="/terms-of-service">Terms of Service</FooterLink>
           </VStack>

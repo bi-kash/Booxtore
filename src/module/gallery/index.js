@@ -11,6 +11,7 @@ import Meta from "@/components/meta"
 import ImageMasonry from "./image-masonry"
 import ImagePopup from "../image-popup"
 import { useState } from "react"
+import { createRedirectPath } from "@/libs/redirect"
 
 export default function GalleryPage({ photos }) {
   const [selected, setSelected] = useState("")
@@ -45,7 +46,7 @@ export default function GalleryPage({ photos }) {
           <Link
             ml={1}
             referrerPolicy="no-referrer"
-            href={`/redirect?url=https://www.instagram.com/ya.magz`}
+            href={createRedirectPath("https://www.instagram.com/ya.magz")}
           >
             @Indorsagraphy
           </Link>

@@ -12,6 +12,7 @@ export default function ArticleCoverImage({ featuredImage, alt, imgsource }) {
       <Box width="full" height="500px" position="relative">
         <Image
           fill
+          sizes="(max-width: 768px) 100vw, 1200px"
           style={{ objectFit: "contain" }}
           src={featuredImage}
           alt={alt}

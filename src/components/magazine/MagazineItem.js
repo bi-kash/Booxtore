@@ -3,6 +3,7 @@ import { useRouter } from "next/router"
 import Image from "next/image"
 import { Box, Center, Link } from "@chakra-ui/react"
 import { ExternalLinkIcon } from "@chakra-ui/icons"
+import { createRedirectPath } from "@/libs/redirect"
 
 export default function MagazineItem({ item }) {
   const [hover, setHover] = useState(false)
@@ -31,7 +32,7 @@ export default function MagazineItem({ item }) {
           <Link
             display="flex"
             alignItems="center"
-            href={`/redirect?url=${item.link}`}
+            href={createRedirectPath(item.link)}
             textDecor="none"
           >
             Read <ExternalLinkIcon ml="2" />

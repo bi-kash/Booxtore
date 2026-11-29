@@ -14,6 +14,7 @@ import {
 } from "@chakra-ui/react"
 import BoringAvatar from "boring-avatars"
 import RenderInView from "@/components/RenderInView"
+import { createRedirectPath } from "@/libs/redirect"
 
 function Social({ platform }) {
   switch (platform.trim().toLowerCase()) {
@@ -40,10 +41,10 @@ export const Person = ({ person, showSocmed }) => {
     if (!platform || !identifier) return "#"
     // Use direct URL if provided
     if (directUrl) {
-      return `/redirect?url=${directUrl}`
+      return createRedirectPath(directUrl)
     }
     const url = convertToUrl(platform, identifier) || false
-    return `/redirect?url=${url}`
+    return url ? createRedirectPath(url) : "#"
   }
 
   const convertToUrl = (platform, identifier) => {
@@ -93,6 +94,7 @@ export const Person = ({ person, showSocmed }) => {
               <Skeleton width="full" height="full" isLoaded={inView}>
                 <Image
                   fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   style={{ objectFit: "cover" }}
                   src={person?.photo}
                   alt={`${person?.name} from ${person?.role}`}

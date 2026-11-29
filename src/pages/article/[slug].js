@@ -16,124 +16,21 @@ import Meta from "@/components/meta"
 const Comment = dynamic(() => import("@/components/comment"))
 
 // Library Components
-import { Avatar, Flex, Icon, Stack, Text } from "@chakra-ui/react"
+import { Avatar, Icon, Stack, Text } from "@chakra-ui/react"
 import { FiUser } from "react-icons/fi"
 
 // Libs
 import ArticleMeta from "@/components/meta/ArticleMeta"
-import BookPurchaseLinks from "@/components/store/BookPurchaseLinks"
 import config from "@/contents/site-settings.json"
 import { fetchArticle, fetchArticleSlugs } from "@/libs/api"
 import markdownToHtml from "@/libs/markdownToHTML"
 import { formatDate } from "@/libs/date"
 import { ARTICLE_ID_ROUTE } from "src/constanst/routes"
 
-function extractIsbn(value) {
-  if (!value) return null
-
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      const isbn = extractIsbn(item)
-      if (isbn) return isbn
-    }
-    return null
-  }
-
-  if (typeof value === "object") {
-    const prioritizedKeys = ["isbn", "isbn_number"]
-
-    for (const key of prioritizedKeys) {
-      if (value[key]) {
-        const isbn = extractIsbn(value[key])
-        if (isbn) return isbn
-      }
-    }
-
-    for (const nestedValue of Object.values(value)) {
-      const isbn = extractIsbn(nestedValue)
-      if (isbn) return isbn
-    }
-
-    return null
-  }
-
-  const rawValue = String(value).trim()
-  if (!rawValue) return null
-
-  const normalizedDigits = rawValue.replace(/[^0-9Xx]/g, "").toUpperCase()
-
-  if (normalizedDigits.length === 10 || normalizedDigits.length === 13) {
-    return normalizedDigits
-  }
-
-  const isbnKeywordMatch = rawValue.match(/isbn(?:[_\s-]?number)?/i)
-  if (!isbnKeywordMatch) return null
-
-  const trailingDigits = rawValue
-    .slice(isbnKeywordMatch.index + isbnKeywordMatch[0].length)
-    .replace(/[^0-9Xx]/g, "")
-    .toUpperCase()
-
-  if (trailingDigits.length === 10 || trailingDigits.length === 13) {
-    return trailingDigits
-  }
-
-  return null
-}
-
-function extractAsin(value) {
-  if (!value) return null
-
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      const asin = extractAsin(item)
-      if (asin) return asin
-    }
-    return null
-  }
-
-  if (typeof value === "object") {
-    const prioritizedKeys = ["asin", "asin_number"]
-
-    for (const key of prioritizedKeys) {
-      if (value[key]) {
-        const asin = extractAsin(value[key])
-        if (asin) return asin
-      }
-    }
-
-    for (const nestedValue of Object.values(value)) {
-      const asin = extractAsin(nestedValue)
-      if (asin) return asin
-    }
-
-    return null
-  }
-
-  const rawValue = String(value).trim()
-  const asinLabelMatch = rawValue.match(
-    /asin(?:[_\s-]?number)?\s*[:=]?\s*([A-Z0-9]{10})/i
-  )
-
-  if (asinLabelMatch) return asinLabelMatch[1].toUpperCase()
-
-  const normalized = rawValue.replace(/[^A-Z0-9]/gi, "").toUpperCase()
-  return /^[A-Z0-9]{10}$/.test(normalized) ? normalized : null
-}
-
 export default function Article({ article }) {
   const [comments, setComments] = useState([])
-  const {
-    title,
-    slug,
-    excerpt,
-    date,
-    category,
-    authors,
-    image_url,
-    content,
-    keywords,
-  } = article
+  const { title, slug, excerpt, date, category, authors, image_url, content } =
+    article
 
   const { ref, inView } = useInView({
     rootMargin: "50px 0px",
@@ -219,8 +116,6 @@ export default function Article({ article }) {
   const fullUrl = `${config.base_url}${ARTICLE_ID_ROUTE(slug)}`
   const readTime = content && readingTime(content)
   const datePublised = new Date(date)
-  const isbn = extractIsbn(keywords)
-  const asin = extractAsin(keywords)
   const authorsMeta = authors.reduce((all, author, index) => {
     let sep = index < authors.length - 1
     return all + author.name + (sep ? ", " : "")
@@ -284,18 +179,8 @@ export default function Article({ article }) {
               </Text>
             </Stack>
             <ArticleCoverImage featuredImage={image_url} alt={title} />
-            {(asin || isbn) && (
-              <Flex justify="center" mt={6}>
-                <BookPurchaseLinks asin={asin} isbn={isbn} />
-              </Flex>
-            )}
           </header>
           <ArticleBody body={content} />
-          {(asin || isbn) && (
-            <Flex justify="center" mt={8} mb={4}>
-              <BookPurchaseLinks asin={asin} isbn={isbn} />
-            </Flex>
-          )}
           <ArticleShare url={fullUrl} />
           <div ref={ref}>
             {inView && (

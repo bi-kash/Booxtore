@@ -55,6 +55,7 @@ export default function FeaturedArticle({ article, reverse, btnColor }) {
                     alt={article?.title}
                     width={360}
                     height={360}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                     style={{
                       objectFit: "contain",
                       objectPosition: "center",

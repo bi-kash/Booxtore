@@ -31,6 +31,7 @@ export default function PosterCover({
         {inView && (
           <Image
             fill
+            sizes="(max-width: 768px) 100vw, 288px"
             style={{ objectFit: "cover" }}
             src={src}
             alt={alt}

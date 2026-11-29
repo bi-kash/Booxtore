@@ -6,9 +6,8 @@ import {
   DrawerOverlay,
   Flex,
   Heading,
-  Icon,
+  HStack,
   Link,
-  UnorderedList,
   VStack,
   Accordion,
   AccordionItem,
@@ -18,16 +17,12 @@ import {
   Box,
   Text,
 } from "@chakra-ui/react"
-import { AiOutlineInstagram } from "react-icons/ai"
 import NextLink from "next/link"
 import { useRouter } from "next/router"
 
-import {
-  CATEGORY_ID_ROUTE,
-  HOME_ROUTE,
-  STORE_ROUTE,
-} from "src/constanst/routes"
+import { CATEGORY_ID_ROUTE, HOME_ROUTE } from "src/constanst/routes"
 import config from "@/contents/site-settings.json"
+import { getConfiguredSocialLinks } from "@/libs/socialLinks"
 
 // Get category info by slug
 function getCategoryBySlug(slug) {
@@ -60,6 +55,7 @@ function MobileNavLink({ href, children, onClose }) {
 export default function MobileNavbar({ isOpen, onClose }) {
   const navGroups = config.navbar_groups || []
   const siteName = config.site_name || config.site_title
+  const socialLinks = getConfiguredSocialLinks(config)
 
   return (
     <Drawer
@@ -96,12 +92,6 @@ export default function MobileNavbar({ isOpen, onClose }) {
                   Home
                 </MobileNavLink>
               </Box>
-              <Box borderBottom="1px solid" borderColor="gray.100">
-                <MobileNavLink href={STORE_ROUTE} onClose={onClose}>
-                  Store
-                </MobileNavLink>
-              </Box>
-
               {/* Accordion groups */}
               <Accordion allowMultiple>
                 {navGroups.map((group, index) => (
@@ -143,27 +133,30 @@ export default function MobileNavbar({ isOpen, onClose }) {
               </Accordion>
             </Box>
 
-            <UnorderedList
-              alignSelf="flex-end"
-              w="full"
-              px={6}
-              pb={2}
-              pt={3}
-              color="gray.500"
-              display="flex"
-              alignItems="center"
-              borderTop="1px solid"
-              borderTopColor="gray.100"
-              fontSize="sm"
-            >
-              <Icon marginRight={3} boxSize="1.2em" as={AiOutlineInstagram} />
-              <Link
-                href={`/redirect?url=https://instagram.com/${config.instagram_account}`}
-                _hover={{ color: "brand.primary" }}
+            {socialLinks.length > 0 && (
+              <HStack
+                alignSelf="flex-end"
+                w="full"
+                px={6}
+                pb={2}
+                pt={3}
+                color="gray.500"
+                borderTop="1px solid"
+                borderTopColor="gray.100"
+                fontSize="sm"
+                spacing={4}
               >
-                @{config.instagram_account}
-              </Link>
-            </UnorderedList>
+                {socialLinks.map(link => (
+                  <Link
+                    key={link.name}
+                    href={link.redirectHref}
+                    _hover={{ color: "brand.primary" }}
+                  >
+                    {link.name}
+                  </Link>
+                ))}
+              </HStack>
+            )}
           </VStack>
         </DrawerBody>
       </DrawerContent>
