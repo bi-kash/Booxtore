@@ -6,12 +6,12 @@ import { CATEGORY_ID_ROUTE } from "src/constanst/routes"
 import config from "@/contents/site-settings.json"
 
 export default function CategoryPage({ articles, category, pagination, page }) {
-  const url = CATEGORY_ID_ROUTE(category.slug)
+  const url = `${CATEGORY_ID_ROUTE(category.slug)}/page/${page}`
   const title = `${category.name} - Page ${page}`
 
   return (
     <Layout>
-      <Meta title={title} url={url} />
+      <Meta title={title} url={url} robots="noindex,follow" />
       <ArticleList
         articles={articles}
         title="Category:"

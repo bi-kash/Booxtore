@@ -9,6 +9,7 @@ import ArticleBody from "@/components/article/ArticleBody"
 import ArticleCategory from "@/components/article/ArticleCategory"
 import ArticleCoverImage from "@/components/article/ArticleCoverImage"
 import ArticleLayout from "@/components/article/ArticleLayout"
+import ArticlePurchaseLinks from "@/components/article/ArticlePurchaseLinks"
 import ArticleTitle from "@/components/article/ArticleTitle"
 import Layout from "@/components/layout"
 import ArticleShare from "@/components/article/ArticleShare"
@@ -23,14 +24,24 @@ import { FiUser } from "react-icons/fi"
 import ArticleMeta from "@/components/meta/ArticleMeta"
 import config from "@/contents/site-settings.json"
 import { fetchArticle, fetchArticleSlugs } from "@/libs/api"
+import { extractArticleAsin, extractArticleIsbn } from "@/libs/affiliateLinks"
 import markdownToHtml from "@/libs/markdownToHTML"
 import { formatDate } from "@/libs/date"
 import { ARTICLE_ID_ROUTE } from "src/constanst/routes"
 
 export default function Article({ article }) {
   const [comments, setComments] = useState([])
-  const { title, slug, excerpt, date, category, authors, image_url, content } =
-    article
+  const {
+    title,
+    slug,
+    excerpt,
+    date,
+    category,
+    authors,
+    image_url,
+    content,
+    keywords,
+  } = article
 
   const { ref, inView } = useInView({
     rootMargin: "50px 0px",
@@ -116,6 +127,8 @@ export default function Article({ article }) {
   const fullUrl = `${config.base_url}${ARTICLE_ID_ROUTE(slug)}`
   const readTime = content && readingTime(content)
   const datePublised = new Date(date)
+  const isbn = extractArticleIsbn(keywords)
+  const asin = extractArticleAsin(keywords)
   const authorsMeta = authors.reduce((all, author, index) => {
     let sep = index < authors.length - 1
     return all + author.name + (sep ? ", " : "")
@@ -179,8 +192,14 @@ export default function Article({ article }) {
               </Text>
             </Stack>
             <ArticleCoverImage featuredImage={image_url} alt={title} />
+            {(asin || isbn) && (
+              <ArticlePurchaseLinks asin={asin} isbn={isbn} mt={6} />
+            )}
           </header>
           <ArticleBody body={content} />
+          {(asin || isbn) && (
+            <ArticlePurchaseLinks asin={asin} isbn={isbn} mt={8} mb={4} />
+          )}
           <ArticleShare url={fullUrl} />
           <div ref={ref}>
             {inView && (

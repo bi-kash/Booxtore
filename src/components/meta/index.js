@@ -1,7 +1,14 @@
 import Head from "next/head"
 import config from "@/contents/site-settings.json"
 
-export default function Meta({ title, description, keywords, url, image }) {
+export default function Meta({
+  title,
+  description,
+  keywords,
+  url,
+  image,
+  robots,
+}) {
   // Use site_name for browser title, fallback to site_title
   const siteName = config.site_name || config.site_title
 
@@ -26,6 +33,7 @@ export default function Meta({ title, description, keywords, url, image }) {
       <title>{pageTitle}</title>
       <meta name="description" content={metaDescription} />
       <meta name="keywords" content={metaKeywords} />
+      {robots && <meta name="robots" content={robots} />}
 
       <link rel="canonical" href={config.base_url + url} />
 
