@@ -10,7 +10,7 @@ export default function Page({ articles, pagination, page }) {
   const title = `All posts page ${page}`
   return (
     <Layout>
-      <Meta url={url} title={title} robots="noindex,follow" />
+      <Meta url={url} title={title} />
       <ArticleList
         title={"Articles"}
         articles={articles}

@@ -11,7 +11,7 @@ export default function CategoryPage({ articles, category, pagination, page }) {
 
   return (
     <Layout>
-      <Meta title={title} url={url} robots="noindex,follow" />
+      <Meta title={title} url={url} />
       <ArticleList
         articles={articles}
         title="Category:"
