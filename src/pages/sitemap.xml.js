@@ -1,8 +1,7 @@
-import { fetchArticles } from "@/libs/api"
-import { fetchCategories } from "@/libs/api"
+import { fetchArticles, fetchCategories, fetchTags } from "@/libs/api"
 import siteSettings from "@/contents/site-settings.json"
 
-function generateSiteMap(articles, categories, baseUrl) {
+function generateSiteMap(articles, categories, tags, baseUrl) {
   const currentDate = new Date().toISOString()
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -70,6 +69,26 @@ function generateSiteMap(articles, categories, baseUrl) {
     )
     .join("\n")}
   
+  <!-- Tags Index -->
+  <url>
+    <loc>${baseUrl}/tag</loc>
+    <priority>0.7</priority>
+    <lastmod>${currentDate}</lastmod>
+    <changefreq>daily</changefreq>
+  </url>
+
+  <!-- Dynamic Tags -->
+  ${tags
+    .map(
+      tag => `  <url>
+    <loc>${baseUrl}/tag/${tag.slug}</loc>
+    <priority>0.6</priority>
+    <lastmod>${currentDate}</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>`
+    )
+    .join("\n")}
+
   <!-- Dynamic Articles -->
   ${articles
     .map(article => {
@@ -100,8 +119,11 @@ export async function getServerSideProps({ res }) {
     // Fetch categories (from API or predefined based on use_api_categories setting)
     const categories = await fetchCategories()
 
+    // Fetch tags for sitemap
+    const tags = await fetchTags({ limit: 200, sort: "frequency" })
+
     // Generate the XML sitemap
-    const sitemap = generateSiteMap(articles, categories, baseUrl)
+    const sitemap = generateSiteMap(articles, categories, tags, baseUrl)
 
     res.setHeader("Content-Type", "text/xml")
     res.setHeader(
@@ -118,7 +140,7 @@ export async function getServerSideProps({ res }) {
     console.error("Error generating sitemap:", error)
 
     // Fallback to basic sitemap if API fails
-    const basicSitemap = generateSiteMap([], [], baseUrl)
+    const basicSitemap = generateSiteMap([], [], [], baseUrl)
     res.setHeader("Content-Type", "text/xml")
     res.write(basicSitemap)
     res.end()

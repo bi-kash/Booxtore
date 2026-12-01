@@ -129,8 +129,9 @@ export async function fetchArticles(params = {}) {
 export async function fetchHomeArticles(params = {}) {
   const articles = await fetchArticles({
     status: "published",
-    is_featured: false,
     limit: 50,
+    sort: "date",
+    order: "desc",
     ...params,
   })
   return articles
@@ -189,6 +190,7 @@ export async function fetchByCategory(slug) {
     const queryParams = new URLSearchParams({
       category_slug: slug,
       status: "published",
+      limit: "200",
       sort: "date",
       order: "desc",
     })
@@ -443,6 +445,54 @@ export async function searchArticles(params = {}) {
       total: 0,
       query: params.q || "",
     }
+  }
+}
+
+// Tag Endpoints
+export async function fetchTags(params = {}) {
+  const { sort = "frequency", order = "desc", limit = 50 } = params
+  const queryParams = new URLSearchParams({
+    sort,
+    order,
+    limit: limit.toString(),
+  })
+  try {
+    const data = await fetchAPI(`/api/v1/tags?${queryParams}`)
+    return data.tags || []
+  } catch (error) {
+    console.error("Error fetching tags:", error)
+    return []
+  }
+}
+
+export async function fetchArticlesByTag(slug, params = {}) {
+  if (!slug) return { articles: [], tag: null, total: 0 }
+  const {
+    status = "published",
+    limit = 20,
+    offset = 0,
+    sort = "date",
+    order = "desc",
+  } = params
+  const queryParams = new URLSearchParams({
+    status,
+    limit: limit.toString(),
+    offset: offset.toString(),
+    sort,
+    order,
+  })
+  try {
+    const data = await fetchAPI(
+      `/api/v1/tags/${encodeURIComponent(slug)}/articles?${queryParams}`
+    )
+    return {
+      articles: (data.articles || []).map(normalizeArticle),
+      tag: data.tag || null,
+      total: data.total || 0,
+    }
+  } catch (error) {
+    console.error("Error fetching articles by tag:", error)
+    return { articles: [], tag: null, total: 0 }
   }
 }
 

@@ -13,23 +13,31 @@ import ArticlePurchaseLinks from "@/components/article/ArticlePurchaseLinks"
 import ArticleTitle from "@/components/article/ArticleTitle"
 import Layout from "@/components/layout"
 import ArticleShare from "@/components/article/ArticleShare"
+import ArticleTags from "@/components/article/ArticleTags"
 import Meta from "@/components/meta"
 const Comment = dynamic(() => import("@/components/comment"))
+const RelatedArticles = dynamic(() =>
+  import("@/components/article/RelatedArticles")
+)
 
 // Library Components
-import { Avatar, Icon, Stack, Text } from "@chakra-ui/react"
+import { Avatar, Box, Icon, Stack, Text } from "@chakra-ui/react"
 import { FiUser } from "react-icons/fi"
 
 // Libs
 import ArticleMeta from "@/components/meta/ArticleMeta"
 import config from "@/contents/site-settings.json"
-import { fetchArticle, fetchArticleSlugs } from "@/libs/api"
+import {
+  fetchArticle,
+  fetchArticleSlugs,
+  fetchArticlesByTag,
+} from "@/libs/api"
 import { extractArticleAsin, extractArticleIsbn } from "@/libs/affiliateLinks"
 import markdownToHtml from "@/libs/markdownToHTML"
 import { formatDate } from "@/libs/date"
 import { ARTICLE_ID_ROUTE } from "src/constanst/routes"
 
-export default function Article({ article }) {
+export default function Article({ article, relatedArticles = [] }) {
   const [comments, setComments] = useState([])
   const {
     title,
@@ -41,6 +49,7 @@ export default function Article({ article }) {
     image_url,
     content,
     keywords,
+    tags,
   } = article
 
   const { ref, inView } = useInView({
@@ -201,6 +210,14 @@ export default function Article({ article }) {
             <ArticlePurchaseLinks asin={asin} isbn={isbn} mt={8} mb={4} />
           )}
           <ArticleShare url={fullUrl} />
+          {tags && tags.length > 0 && (
+            <Box mt={6} mb={4}>
+              <ArticleTags tags={tags} />
+            </Box>
+          )}
+          {relatedArticles.length > 0 && (
+            <RelatedArticles articles={relatedArticles} />
+          )}
           <div ref={ref}>
             {inView && (
               <Comment
@@ -226,14 +243,33 @@ export async function getStaticProps({ params }) {
   }
 
   const content = await markdownToHtml(article.content || "")
+
+  let relatedArticles = []
+  if (article.tags && article.tags.length > 0) {
+    const firstTag = article.tags[0]
+    const tagSlug =
+      typeof firstTag === "string"
+        ? firstTag.toLowerCase().replace(/\s+/g, "-")
+        : firstTag.slug || firstTag.name?.toLowerCase().replace(/\s+/g, "-")
+    if (tagSlug) {
+      const { articles: tagArticles } = await fetchArticlesByTag(tagSlug, {
+        limit: 7,
+      })
+      relatedArticles = tagArticles
+        .filter(a => a.slug !== article.slug)
+        .slice(0, 6)
+    }
+  }
+
   return {
     props: {
       article: {
         ...article,
         content,
       },
+      relatedArticles,
     },
-    revalidate: 60, // Revalidate every 60 seconds
+    revalidate: 60,
   }
 }
 

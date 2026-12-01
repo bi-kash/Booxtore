@@ -6,7 +6,11 @@ import PrimaryButton from "../buttons/PrimaryButton"
 import Pagination from "../pagination"
 import PageLayout from "../layout/PageLayout"
 import { useGlobalContext } from "src/context"
-import { ARTICLE_PAGE_ROUTE, CATEGORY_ID_ROUTE } from "src/constanst/routes"
+import {
+  ARTICLE_PAGE_ROUTE,
+  CATEGORY_ID_ROUTE,
+  TAG_ID_ROUTE,
+} from "src/constanst/routes"
 
 export default function ArticleList({
   articles = [],
@@ -18,12 +22,22 @@ export default function ArticleList({
   nav,
   type,
   url,
+  tagMode = false,
 }) {
   const { categories } = useGlobalContext()
 
   // Determine pagination links based on whether it's a category page
   const getPaginationLink = () => {
-    if (url) {
+    if (tagMode && url) {
+      return {
+        href: page =>
+          page === 1 ? `/tag/[slug]` : `/tag/[slug]/page/[page]`,
+        as: page =>
+          page === 1
+            ? TAG_ID_ROUTE(url)
+            : `${TAG_ID_ROUTE(url)}/page/${page}`,
+      }
+    } else if (url) {
       // Category page
       return {
         href: page =>

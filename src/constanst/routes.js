@@ -10,9 +10,12 @@ export const AUTHORS_ROUTE = "/authors"
 export const ABOUT_US_ROUTE = "/about-us"
 export const MEET_THE_TEAM_ROUTE = "/meet-the-team"
 export const CATEGORIES_ROUTE = "/category"
+export const TAGS_ROUTE = "/tag"
 
 export const ARTICLE_ID_ROUTE = id => `${ARTICLE_ROUTE}/${id}`
 export const CATEGORY_ID_ROUTE = id => `${CATEGORIES_ROUTE}/${id}`
+export const TAG_ID_ROUTE = id => `${TAGS_ROUTE}/${id}`
+export const TAG_PAGE_ROUTE = (slug, page) => `${TAGS_ROUTE}/${slug}/page/${page}`
 export const AUTHOR_ID_ROUTE = id => `${AUTHORS_ROUTE}/${id}`
 export const ARTICLE_PAGE_ROUTE = page => `${ARTICLE_ROUTE}/page/${page}`
 

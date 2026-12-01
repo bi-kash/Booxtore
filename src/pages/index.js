@@ -2,25 +2,16 @@ import dynamic from "next/dynamic"
 import { Box } from "@chakra-ui/react"
 import Layout from "@/components/layout"
 import Hero from "@/components/home/hero/index"
-import HomeTeam from "@/components/team/HomeTeam"
 import Meta from "@/components/meta"
-import {
-  fetchFeatured,
-  fetchHero,
-  fetchHomeArticles,
-  fetchManagerial,
-} from "@/libs/api"
+import { fetchHomeArticles, fetchTags } from "@/libs/api"
 
 const ArticleList = dynamic(() => import("../components/article/ArticleList"))
-const FeaturedArticle = dynamic(() => import("../components/home/featured"))
-const HomeEntertainment = dynamic(() => import("../module/entertainment/home"))
+const TagCloud = dynamic(() => import("../components/home/TagCloud"))
 
-export default function Home({
-  heroArticle,
-  homeArticles,
-  featuredArticles,
-  managerialTeams,
-}) {
+export default function Home({ homeArticles, tags = [] }) {
+  const heroArticle = homeArticles[0] || null
+  const remaining = homeArticles.slice(1)
+
   return (
     <Layout>
       <Meta url="/" />
@@ -31,34 +22,17 @@ export default function Home({
         pb={{ base: 8, md: 12 }}
       >
         {heroArticle && <Hero article={heroArticle} />}
-        {homeArticles.length > 6 && (
-          <ArticleList articles={homeArticles.slice(0, 6)} />
+        {tags.length > 0 && <TagCloud tags={tags} />}
+        {remaining.length > 0 && (
+          <ArticleList articles={remaining.slice(0, 6)} />
         )}
-        {featuredArticles?.[0] && (
-          <FeaturedArticle
-            article={featuredArticles[0]}
-            btnColor="yellow.500"
-          />
-        )}
-        {homeArticles.length > 12 && (
-          <ArticleList articles={homeArticles.slice(6, 12)} />
-        )}
-        {featuredArticles?.[1] && (
-          <FeaturedArticle
-            article={featuredArticles[1]}
-            btnColor="orange.600"
-            reverse
-          />
-        )}
-        {homeArticles.length > 13 && (
+        {remaining.length > 6 && (
           <ArticleList
-            articles={homeArticles.slice(12, homeArticles.length)}
+            articles={remaining.slice(6)}
             moreBtn
             moreBtnHref="/article"
           />
         )}
-        {/* <HomeEntertainment />
-        <HomeTeam managerialTeams={managerialTeams} /> */}
       </Box>
     </Layout>
   )
@@ -66,27 +40,21 @@ export default function Home({
 
 export async function getStaticProps() {
   try {
-    const homeArticles = await fetchHomeArticles()
-    const heroArticle = await fetchHero()
-    const featuredArticles = await fetchFeatured()
-    const managerialTeams = await fetchManagerial()
+    const homeArticles = await fetchHomeArticles({ limit: 50 })
+    const tags = await fetchTags({ limit: 30, sort: "frequency" })
     return {
       props: {
         homeArticles: homeArticles || [],
-        heroArticle: heroArticle || null,
-        featuredArticles: featuredArticles || [],
-        managerialTeams: managerialTeams || [],
+        tags: tags || [],
       },
-      revalidate: 60, // Revalidate every minute
+      revalidate: 60,
     }
   } catch (error) {
     console.error("Error fetching home page data:", error)
     return {
       props: {
         homeArticles: [],
-        heroArticle: null,
-        featuredArticles: [],
-        managerialTeams: [],
+        tags: [],
       },
       revalidate: 30,
     }
